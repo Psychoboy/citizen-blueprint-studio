@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Citizen Blueprint Studio</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+<script src="strings.js" defer></script>
+<script src="blueprints.js" defer></script>
+<script src="missions.js" defer></script>
+<script src="scmdb.js" defer></script>
+<script src="log.js" defer></script>
+</head>
+<body>
+<header><img src="icon.svg" alt="" width="24" height="24"><h1>Citizen Blueprint Studio</h1><select id="channelPick" aria-label="Channel"></select><nav><a href="#strings">Strings</a><a href="#blueprints">Blueprints</a><a href="#missions">Missions</a><a href="#info">Game text</a><a href="#scmdb">SCMDB</a><a href="#config">Config</a><a href="#log">Log</a></nav></header>
+<main id="strings" hidden>
+  <section>
+    <div class="bar">
+      <input id="search" type="search" placeholder="Search names and text" aria-label="Search" spellcheck="false">
+      <select id="filter" aria-label="Show"><option value="">All strings</option><option value="changed">Changed from original</option><option value="edited">My edits</option></select>
+    </div>
+    <p class="hint">Click any text to change it. Changes save as you type; Apply to game puts everything in the game, with your item tags and mission info.</p>
+    <p id="found" class="hint" role="status"></p>
+    <div id="rows"></div>
+    <button type="button" id="more" hidden>Show more</button>
+  </section>
+</main>
+<main id="blueprints" hidden>
+  <section>
+    <div class="bar">
+      <input id="bpSearch" type="search" placeholder="Search blueprints" aria-label="Search blueprints" spellcheck="false">
+      <select id="bpFilter" aria-label="Show"><option value="">All blueprints</option><option value="owned">Owned</option><option value="missing">Missing</option></select>
+    </div>
+    <div class="bar filters">
+      <select id="bpType" aria-label="Type"><option value="">All types</option></select>
+      <select id="bpMaker" aria-label="Manufacturer"><option value="">All manufacturers</option></select>
+      <select id="bpMaterial" aria-label="Material"><option value="">Any material</option></select>
+      <input id="bpMission" type="search" list="bpMissions" placeholder="From mission" aria-label="From mission" spellcheck="false" autocomplete="off">
+      <datalist id="bpMissions"></datalist>
+      <button type="button" id="bpClear">Clear</button>
+    </div>
+    <p class="hint">Blueprints you receive in the game are ticked for you. You can also tick them yourself. Owned ones get an [Owned] mark in mission text. Missions shows where to get a blueprint, and Recipe what it takes to craft.</p>
+    <p id="logStatus" class="hint" role="status"></p>
+    <div class="bar filters">
+      <button type="button" id="logReread">Read all logs again</button>
+      <button type="button" id="bpImport">Import from Smart Citizen</button>
+      <button type="button" id="bpOpen">Import file</button>
+      <input id="bpFile" type="file" accept=".json,.csv" aria-label="Blueprint file" hidden>
+      <button type="button" data-export="json">Save as JSON</button>
+      <button type="button" data-export="csv">Save as CSV</button>
+    </div>
+    <div id="logReview"></div>
+    <p id="bpNote" role="status"></p>
+    <p id="bpFound" class="hint" role="status"></p>
+    <div id="bpRows"></div>
+    <button type="button" id="bpMore" hidden>Show more</button>
+  </section>
+</main>
+<main id="missions" hidden>
+  <section>
+    <div class="bar">
+      <input id="msSearch" type="search" placeholder="Search missions and rewards" aria-label="Search missions and rewards" spellcheck="false">
+      <select id="msFilter" aria-label="Show"><option value="">All missions</option><option value="any">With blueprints</option><option value="missing">With missing blueprints</option><option value="items">With item rewards</option></select>
+      <select id="msSort" aria-label="Sort"><option value="">By name</option><option value="missing">Most missing blueprints</option><option value="rep">Most reputation</option></select>
+    </div>
+    <div class="bar filters">
+      <select id="msGiver" aria-label="From"><option value="">From anyone</option></select>
+      <select id="msType" aria-label="Type"><option value="">All types</option></select>
+      <select id="msSystem" aria-label="Star system"><option value="">All systems</option></select>
+      <button type="button" id="msClear">Clear</button>
+    </div>
+    <p class="hint">Missions with the same title are one line here. The game fills in "..." later, with a place or a name. It works out the pay itself, so that is not in its files.</p>
+    <p id="msFound" class="hint" role="status"></p>
+    <div id="msRows"></div>
+    <button type="button" id="msMore" hidden>Show more</button>
+  </section>
+</main>
+<main id="info" hidden>
+  <section>
+    <h2>Item name tags</h2>
+    <p class="hint">Type the format you want, or pick one. Items without the needed details keep their normal name.</p>
+    <div id="groups"></div>
+    <details><summary>Short labels</summary><div id="labels"></div></details>
+  </section>
+  <section>
+    <h2>Mission info</h2>
+    <div id="missionOptions"></div>
+  </section>
+  <p id="infoStatus" role="status"></p>
+</main>
+<main id="scmdb" hidden>
+  <section>
+    <h2>From SCMDB to this app</h2>
+    <p>Blueprints you tick on SCMDB are ticked here too. The app never needs your SCMDB login: your SCMDB page sends the changes to a private link on this PC.</p>
+    <ol>
+      <li><button type="button" id="scLink">Create link</button> <button type="button" id="scCopy" hidden>Copy link</button> <span id="scCopied" class="hint" role="status"></span></li>
+      <li>Sign in at <a href="https://scmdb.net" target="_blank" rel="noreferrer">scmdb.net</a>, open your profile and find Sync Sinks. Add a sink, paste the link, and tick Blueprints.</li>
+      <li>If the browser asks whether scmdb.net may reach apps or devices on your network, allow it.</li>
+    </ol>
+    <p id="scStatus" role="status"></p>
+    <p class="hint">Treat the link like a password. SCMDB sends only while its page is open and you are signed in. Opening the page sends your full list again, so nothing stays missed.</p>
+  </section>
+  <section>
+    <h2>From this app to SCMDB</h2>
+    <label class="tick"><input type="checkbox" id="scWatcher"> Send blueprints from the game log to SCMDB</label>
+    <p id="scWatcherStatus" class="hint" role="status"></p>
+    <p class="hint">Then switch on Watcher at the top of the SCMDB page. It adds what you receive in the current game session. This replaces the SCMDB Log Watcher program for blueprints, but does not send missions or timers. Only one of the two can run.</p>
+  </section>
+  <section id="scHere">
+    <div class="bar"><h2>Only in this app</h2><a class="button" href="/api/scmdb/import-file" download>Save import file</a></div>
+    <p class="hint">SCMDB lets no app add these by itself. Save the file, then on SCMDB open the Watcher panel, choose Import past session history, and confirm. If you removed one on SCMDB on purpose, untick it here.</p>
+    <div id="scHereRows"></div>
+  </section>
+  <section id="scThere">
+    <h2>Only on SCMDB</h2>
+    <p class="hint">You removed these here, but SCMDB still has them. Tick them to add them again, or remove them on SCMDB.</p>
+    <div id="scThereRows"></div>
+  </section>
+</main>
+<main id="log" hidden>
+  <section>
+    <div class="bar"><h2>What the app is doing</h2><span id="logNote" class="hint" role="status"></span></div>
+    <pre id="logText" tabindex="0" aria-label="Log"></pre>
+    <p class="hint">Since the app started, newest at the bottom. New lines are only read while this page is on screen.</p>
+  </section>
+</main>
+<main id="config" hidden>
+  <form id="settings">
+    <section>
+      <div class="bar"><h2>Channels</h2><button type="button" id="detect">Find games</button><button type="button" id="add">Add channel</button></div>
+      <div id="channels"></div>
+      <label>Other places to look for games <textarea id="gameFolders" rows="2" spellcheck="false" placeholder="D:\Games"></textarea></label>
+      <p class="hint">One folder per line, for releases installed outside the usual place. Save, then choose Find games.</p>
+    </section>
+    <section>
+      <h2>General</h2>
+      <label>Game language <select id="language"></select></label>
+      <p class="hint">Check a channel to list every language the game includes.</p>
+      <label>Data folder <input id="dataDir" required spellcheck="false"></label>
+      <p class="hint">Where this app keeps its own files. Changing it does not move existing files.</p>
+    </section>
+    <section>
+      <h2>Keep the game text up to date</h2>
+      <label class="tick"><input type="checkbox" id="autoUpdate"> Update the game text when a blueprint comes in from the game log or SCMDB</label>
+      <p class="hint">Other changes you have not applied yet are never included. The game shows the new text after a restart.</p>
+      <label class="tick"><input type="checkbox" id="askUpdate"> Ask to update when the game text is out of date</label>
+      <p class="hint">For example after a game update, or when you forgot to apply. It never asks while the game is running.</p>
+    </section>
+    <div class="bar"><button class="main" id="save" disabled>Save</button><span id="message" role="status"></span></div>
+  </form>
+</main>
+<div id="applyBar" class="bar" hidden><span id="pending" role="status"></span><button type="button" id="backups">Backups</button><button type="button" id="review">See changes</button><button type="button" class="main" id="applyNow" disabled>Apply to game</button></div>
+<dialog id="reviewBox">
+  <h2>Changes to the game</h2>
+  <p id="reviewText"></p>
+  <fieldset id="otherBox" hidden>
+    <legend>Text added by other programs, such as Smart Citizen</legend>
+    <p id="oldFile" class="bad" hidden>The language file was made for a different version of the game, so some of this text may be out of date.</p>
+    <label class="tick"><input type="radio" name="drop" value="false" checked> Keep it (recommended)</label>
+    <label class="tick"><input type="radio" name="drop" value="true"> Remove it, and keep only my own changes</label>
+    <p id="removed" class="warn" role="alert" hidden></p>
+  </fieldset>
+  <div id="changes"></div>
+  <p class="bad" id="reviewError" role="alert"></p>
+  <div class="bar"><button type="button" class="main" id="apply">Apply to game</button><button type="button" class="close">Close</button><span class="hint">The current file is backed up first.</span></div>
+</dialog>
+<dialog id="backupBox">
+  <h2>Backups</h2>
+  <p class="hint">Restoring replaces the game's language file and backs up the current one first. Your own changes stay saved in this app.</p>
+  <div id="backupList"></div>
+  <p class="bad" id="backupError" role="alert"></p>
+  <div class="bar"><button type="button" id="uninstall">Use the original game text</button><button type="button" class="close">Close</button></div>
+</dialog>
+<template id="channel">
+  <fieldset>
+    <label>Name <input name="name" required></label>
+    <label class="wide">Game folder <input name="path" required spellcheck="false"></label>
+    <label class="tick wide"><input type="checkbox" name="separate"> Keep a separate blueprint list (for test releases such as PTU)</label>
+    <div class="bar wide"><button type="button" name="check">Check</button><button type="button" name="remove">Remove</button><span class="status" role="status"></span></div>
+  </fieldset>
+</template>
+</body>
+</html>
