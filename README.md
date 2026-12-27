@@ -4,7 +4,9 @@ A small Star Citizen companion that edits in-game text, adds tags to item names,
 
 ## Use
 
-Download `citizen-blueprint-studio.exe` from the Releases page of this repository and run it. There is nothing to install. It stays in the system tray and opens its page in your browser. Closing the page leaves the app running; use Quit in the tray menu to stop it.
+Download `citizen-blueprint-studio.exe` from the [Releases page](https://github.com/Psychoboy/citizen-blueprint-studio/releases) and run it. There is nothing to install. It stays in the system tray and opens its page in your browser. Closing the page leaves the app running; use Quit in the tray menu to stop it.
+
+The file is not signed, so Windows may warn about an unknown publisher. `SHA256SUMS.txt` on the Releases page lets you check your download. For Linux, see [Linux (untested)](#linux-untested).
 
 On first start it looks for installed games. If yours is not found, add its location under Other places to look for games, save, and choose Find games. You can also choose Add channel and enter the folder that contains `Data.p4k`. Check reads the game's original text and missions and shows how many it found.
 
@@ -86,6 +88,26 @@ Applying writes `data\Localization\<language>\global.ini` and, if needed, the `g
 
 The Log page shows what the app has done since it started: blueprints found, game text updates, SCMDB messages and problems. It reads the log file only while you have that page on screen.
 
+### Linux (untested)
+
+There is a Linux build for 64-bit Intel and AMD PCs, but nobody has tested it with the game running under Wine or Proton yet. Please [report](https://github.com/Psychoboy/citizen-blueprint-studio/issues) what works and what does not.
+
+Download `citizen-blueprint-studio-linux` from the Releases page, then:
+
+```
+chmod +x citizen-blueprint-studio-linux
+./citizen-blueprint-studio-linux
+```
+
+It looks for the game in the Wine folders `~/Games/star-citizen` and `~/.wine`. For any other place, choose Add channel on the Config page and enter the folder that contains `Data.p4k`.
+
+What is different from Windows:
+
+- There is no tray icon. Open `http://127.0.0.1:17423` to get the page back, and press Ctrl+C in the terminal to stop the app.
+- It does not ask to update when the game text is out of date, so choose Apply to game yourself. Updates when a blueprint comes in still happen by themselves.
+- Import from Smart Citizen does not work. Use Import file with a file saved from Smart Citizen or SCMDB.
+- Settings are in `~/.config/Citizen Blueprint Studio/config.json`.
+
 ### Options
 
 | Option | Effect |
@@ -94,13 +116,23 @@ The Log page shows what the app has done since it started: blueprints found, gam
 | `-check` | Read the text and missions of every channel, then exit |
 | `-config <file>` | Use another settings file |
 
-Settings are in `%AppData%\Citizen Blueprint Studio\config.json`, with a log beside them. Cached game text is in the data folder shown on the Config page.
+On Windows, settings are in `%AppData%\Citizen Blueprint Studio\config.json`, with a log beside them. Cached game text is in the data folder shown on the Config page.
 
 ## Build
 
-Needs Go. `./build.sh` writes the Windows executable to `dist/`. Run the tests with `go test ./...`.
+Needs Git and [Go](https://go.dev/dl/), at least the version named in `go.mod`. No C compiler is needed.
 
-Every push to `main` and every pull request is tested and built by GitHub Actions, which keeps the executable on the run's page. To publish a release, push a version tag:
+```
+git clone https://github.com/Psychoboy/citizen-blueprint-studio.git
+cd citizen-blueprint-studio
+go test ./...
+```
+
+- **On Windows:** `go build -trimpath -ldflags "-s -w -H=windowsgui" -o citizen-blueprint-studio.exe .`
+- **On Linux:** `go build -trimpath -ldflags "-s -w" -o citizen-blueprint-studio-linux .`
+- **Both at once, from Linux or WSL:** `./build.sh` writes them to `dist/`.
+
+Every push to `main` and every pull request is tested and built by GitHub Actions, which keeps the executables on the run's page. To publish a release, push a version tag:
 
 ```
 git tag v1.0.0
