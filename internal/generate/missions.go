@@ -325,7 +325,7 @@ func (g *generator) descriptions(title string, list []gamedata.Contract, withLis
 }
 
 func (g *generator) description(list []gamedata.Contract) string {
-	var flags, names []string
+	var flags []string
 	all, chance := true, 0.0
 	for _, c := range list {
 		for _, f := range c.Flags {
@@ -336,11 +336,7 @@ func (g *generator) description(list []gamedata.Contract) string {
 		for _, r := range c.Rewards {
 			chance = max(chance, r.Chance)
 		}
-		if len(c.Rewards) == 0 {
-			all = false
-		} else if n := version(c.Name); n != "" && !slices.Contains(names, n) {
-			names = append(names, n)
-		}
+		all = all && len(c.Rewards) > 0
 	}
 
 	text, note := "", ""
@@ -358,12 +354,17 @@ func (g *generator) description(list []gamedata.Contract) string {
 		text = `\n\n` + header("POTENTIAL BLUEPRINTS") + `\n` + g.blueprintList(list)
 		percent := int(chance * 100)
 		switch {
-		case !all && len(names) > 0:
-			lines = append(lines, line("Blueprint Reward", fmt.Sprintf("%d%% chance (%s only)", percent, strings.Join(names, ", "))))
-			note = fmt.Sprintf(`\n\n<EM4>? = only the %s variant awards blueprints</EM4>`, names[0])
-			if len(names) > 1 {
-				note = fmt.Sprintf(`\n\n<EM4>? = only the %s variants award blueprints</EM4>`, strings.Join(names, ", "))
+		case !all:
+			which, who := "some variants", "some variants award"
+			if names := rewarding(list); len(names) > 0 {
+				which = strings.Join(names, ", ")
+				who = "the " + which + " variants award"
+				if len(names) == 1 {
+					who = "the " + which + " variant awards"
+				}
 			}
+			lines = append(lines, line("Blueprint Reward", fmt.Sprintf("%d%% chance (%s only)", percent, which)))
+			note = `\n\n<EM4>? = only ` + who + ` blueprints</EM4>`
 		case percent < 100:
 			lines = append(lines, line("Blueprint Reward", fmt.Sprintf("%d%% chance", percent)))
 		default:
@@ -384,6 +385,29 @@ func rating(list []gamedata.Contract) string {
 		}
 	}
 	return strings.Join(parts, " | ")
+}
+
+// rewarding names the versions that give a blueprint by the first thing that no other version
+// shares: the internal name, the place or the reputation. It is empty if nothing tells them apart.
+func rewarding(list []gamedata.Contract) []string {
+	for _, name := range [...]func(gamedata.Contract) string{
+		func(c gamedata.Contract) string { return version(c.Name) },
+		func(c gamedata.Contract) string { return c.Place },
+		func(c gamedata.Contract) string { return thousands(c.Rep) + " Rep" },
+	} {
+		var with, without []string
+		for _, c := range list {
+			if len(c.Rewards) > 0 {
+				with = append(with, name(c))
+			} else {
+				without = append(without, name(c))
+			}
+		}
+		if !slices.ContainsFunc(with, func(n string) bool { return n == "" || slices.Contains(without, n) }) {
+			return each(with, func(n string) string { return n })
+		}
+	}
+	return nil
 }
 
 // version is the part of an internal mission name that tells its versions apart.

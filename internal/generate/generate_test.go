@@ -145,6 +145,29 @@ func TestVersionsOfOneMission(t *testing.T) {
 		`\n<EM4>Blueprint Reward:</EM4> 50% chance (Stanton, Pyro only)\n\n<EM4>? = only the Stanton, Pyro variants award blueprints</EM4>`)
 }
 
+func TestNoteNamesTheVersionsWithBlueprints(t *testing.T) {
+	yes := gamedata.Contract{TitleKey: "T", DescKey: "D", Name: "Job_Booze_16SCU", Place: "Nyx", Rep: 100, Rewards: []gamedata.Reward{{Pool: "p", Chance: 1}}}
+	for _, x := range []struct {
+		name, place string
+		rep         int
+		which, who  string
+	}{
+		{"Job_Wood_24SCU", "Nyx", 100, "16SCU", "the 16SCU variant awards"},
+		{"Job_Wood_16SCU", "Pyro", 100, "Nyx", "the Nyx variant awards"},
+		{"Job_Wood_16SCU", "Nyx", 400, "100 Rep", "the 100 Rep variant awards"},
+		{"Job_Wood_16SCU", "Nyx", 100, "some variants", "some variants award"},
+	} {
+		no := yes
+		no.Name, no.Place, no.Rep, no.Rewards = x.name, x.place, x.rep, nil
+		data := facts()
+		data.Contracts = []gamedata.Contract{no, yes}
+		want := `<EM4>Blueprint Reward:</EM4> 100% chance (` + x.which + ` only)\n\n<EM4>? = only ` + x.who + ` blueprints</EM4>`
+		if got := run(data, nil); !strings.HasSuffix(got["d"], want) {
+			t.Errorf("got %s\nwant %s", got["d"], want)
+		}
+	}
+}
+
 func TestSharedDescriptionPrefersBlueprints(t *testing.T) {
 	data := facts()
 	data.Contracts = []gamedata.Contract{{TitleKey: "Old_T", DescKey: "D"}, {TitleKey: "T", DescKey: "D", Rewards: []gamedata.Reward{{Pool: "p", Chance: 1}}}, {TitleKey: "T", DescKey: "T"}, {TitleKey: "Gone", DescKey: "Gone_D"}}

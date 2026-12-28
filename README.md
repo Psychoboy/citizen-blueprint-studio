@@ -17,7 +17,7 @@ Item tags and mission info are on from the start. Choose Apply to game to put th
 The Game text page sets what is added:
 
 - **Item name tags:** type a format such as `{name} [{class}-{size}-{grade}]`, or pick one. Short labels changes `MIL` to `M`, for example. An item keeps its normal name when the game does not say what is needed for the tag.
-- **Mission info:** switch each part on or off. `[BP]` in a title means every version of the mission gives a blueprint. `[BP?]` means only some versions do, or it depends on chance.
+- **Mission info:** switch each part on or off. `[BP]` in a title means every version of the mission gives a blueprint. `[BP?]` means only some versions do, or it depends on chance. The mission text then says which versions give one, by name, place or reputation, if the game files tell them apart.
 
 ### Your blueprints
 
