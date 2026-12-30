@@ -160,7 +160,7 @@ type exportFile struct {
 	Text string `json:"text"`
 }
 
-func (o *opened) export(asCSV bool) (exportFile, error) {
+func (o *opened) ownedEntries() []owned.Entry {
 	var list []owned.Entry
 	left := maps.Clone(o.owned)
 	for _, b := range o.blueprints {
@@ -173,7 +173,11 @@ func (o *opened) export(asCSV bool) (exportFile, error) {
 	for _, tag := range slices.Sorted(maps.Keys(left)) {
 		list = append(list, owned.Entry{Tag: tag, Name: tag})
 	}
-	now := time.Now()
+	return list
+}
+
+func (o *opened) export(asCSV bool) (exportFile, error) {
+	list, now := o.ownedEntries(), time.Now()
 	out := exportFile{Name: "blueprints-" + o.channel.ID + "-" + now.Format("2006-01-02")}
 	var err error
 	if asCSV {

@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"citizen-blueprint-studio/internal/config"
+	"citizen-blueprint-studio/internal/ini"
 )
 
 // SCMDB documents both directions:
@@ -354,6 +355,33 @@ type importBlueprint struct {
 	Tag  string `json:"tag"`
 }
 
+func newImportFile() importFile {
+	return importFile{1, protocol, clientName, clientVer, "LIVE", time.Now().UTC().Format(time.RFC3339), []struct{}{}, []importBlueprint{}}
+}
+
+// scmdbExport has every owned blueprint, also those SCMDB already has.
+func (s *Server) scmdbExport(e *opened) (exportFile, error) {
+	if !e.channel.Live {
+		return exportFile{}, errors.New("SCMDB takes only the list that LIVE and HOTFIX share")
+	}
+	data, err := s.Stock.Data(e.channel.Path, e.dataDir)
+	if err != nil {
+		return exportFile{}, err
+	}
+	starter := map[string]bool{}
+	for _, b := range data.Blueprints {
+		starter[b.Tag] = starters[ini.Fold(b.NameKey)]
+	}
+	file := newImportFile()
+	for _, b := range e.ownedEntries() {
+		if !starter[b.Tag] {
+			file.Blueprints = append(file.Blueprints, importBlueprint{b.Name, b.Tag})
+		}
+	}
+	raw, err := json.Marshal(file)
+	return exportFile{Name: "all-blueprints-for-scmdb-" + time.Now().Format("2006-01-02") + ".json", Text: string(raw)}, err
+}
+
 func (s *Server) scmdbRoutes(mux *http.ServeMux) {
 	status := func(w http.ResponseWriter, err error) {
 		if err != nil {
@@ -408,7 +436,7 @@ func (s *Server) scmdbRoutes(mux *http.ServeMux) {
 			reply(w, nil, err)
 			return
 		}
-		out := importFile{1, protocol, clientName, clientVer, "LIVE", time.Now().UTC().Format(time.RFC3339), []struct{}{}, []importBlueprint{}}
+		out := newImportFile()
 		for _, b := range st.OnlyHere {
 			out.Blueprints = append(out.Blueprints, importBlueprint{b.Name, b.Tag})
 		}

@@ -14,7 +14,7 @@
 <script src="log.js" defer></script>
 </head>
 <body>
-<header><img src="icon.svg" alt="" width="24" height="24"><h1>Citizen Blueprint Studio</h1><select id="channelPick" aria-label="Channel"></select><nav><a href="#strings">Strings</a><a href="#blueprints">Blueprints</a><a href="#missions">Missions</a><a href="#info">Game text</a><a href="#scmdb">SCMDB</a><a href="#config">Config</a><a href="#log">Log</a></nav></header>
+<header><img src="icon.svg" alt="" width="24" height="24"><h1>Citizen Blueprint Studio</h1><span id="version" title="App version" hidden></span><select id="channelPick" aria-label="Channel"></select><nav><a href="#strings">Strings</a><a href="#blueprints">Blueprints</a><a href="#missions">Missions</a><a href="#info">Game text</a><a href="#scmdb">SCMDB</a><a href="#config">Config</a><a href="#log">Log</a></nav></header>
 <main id="strings" hidden>
   <section>
     <div class="bar">
@@ -50,6 +50,7 @@
       <input id="bpFile" type="file" accept=".json,.csv" aria-label="Blueprint file" hidden>
       <button type="button" data-export="json">Save as JSON</button>
       <button type="button" data-export="csv">Save as CSV</button>
+      <button type="button" data-export="scmdb" id="bpScmdb" title="To load it on SCMDB, open the Watcher panel and choose Import past session history" hidden>Save for SCMDB</button>
     </div>
     <div id="logReview"></div>
     <p id="bpNote" role="status"></p>

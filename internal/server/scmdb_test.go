@@ -138,6 +138,10 @@ func TestScmdbSync(t *testing.T) {
 	if w := send(f.h, "POST", path, "127.0.0.1:17423", origin, "not json"); w.Code != 400 {
 		t.Errorf("bad message: %d", w.Code)
 	}
+	f.Config.Update(func(c *config.Settings) { c.Channels[0].Live = false })
+	if w := send(f.h, "GET", live+"blueprints/export?format=scmdb", "127.0.0.1:17423", "", "").Code; w != 422 {
+		t.Errorf("a separate list gave %d", w)
+	}
 }
 
 func TestScmdbWatcher(t *testing.T) {

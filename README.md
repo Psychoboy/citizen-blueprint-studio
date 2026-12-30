@@ -4,7 +4,7 @@ A small Star Citizen companion that edits in-game text, adds tags to item names,
 
 ## Use
 
-Download `citizen-blueprint-studio.exe` from the [Releases page](https://github.com/Psychoboy/citizen-blueprint-studio/releases) and run it. There is nothing to install. It stays in the system tray and opens its page in your browser. Closing the page leaves the app running; use Quit in the tray menu to stop it.
+Download `citizen-blueprint-studio.exe` from the [Releases page](https://github.com/Psychoboy/citizen-blueprint-studio/releases) and run it. There is nothing to install. It stays in the system tray and opens its page in your browser. The version is shown next to the name at the top of the page, and when you point at the tray icon. Closing the page leaves the app running; use Quit in the tray menu to stop it.
 
 The file is not signed, so Windows may warn about an unknown publisher. `SHA256SUMS.txt` on the Releases page lets you check your download. For Linux, see [Linux (untested)](#linux-untested).
 
@@ -51,7 +51,7 @@ The app never needs your SCMDB login. Your own SCMDB page talks to the app, so i
 
 **From the app to SCMDB:** tick Send blueprints from the game log, then switch on Watcher on the SCMDB page. It sends blueprints from the current game session. It cannot run together with the SCMDB Log Watcher program, and it does not send missions or timers.
 
-**Older blueprints:** Save import file writes the ones SCMDB does not have. On SCMDB, open the Watcher panel, choose Import past session history, and confirm.
+**Older blueprints:** Save import file on the SCMDB page writes the ones SCMDB does not have. Save for SCMDB on the Blueprints page writes all you own, for example for a new SCMDB account, and is there only for LIVE and HOTFIX. Neither includes the starter blueprints, which SCMDB adds by itself. To load either file on SCMDB, open the Watcher panel, choose Import past session history, and confirm.
 
 Your browser may ask whether scmdb.net may reach apps or devices on your network. Sync works only if you allow it.
 
@@ -138,6 +138,8 @@ Every push to `main` and every pull request is tested and built by GitHub Action
 git tag v1.0.0
 git push origin v1.0.0
 ```
+
+`build.sh` puts the version in the executables: the tag for a release, otherwise the last tag, the number of commits since and the commit, such as `v1.0.0-3-g1a2b3c4`. Set `VERSION` to use another.
 
 A tag with a hyphen, such as `v1.1.0-beta1`, becomes a pre-release.
 

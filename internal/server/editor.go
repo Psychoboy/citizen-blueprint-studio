@@ -294,6 +294,10 @@ func (s *Server) editorRoutes(mux *http.ServeMux) {
 		return s.importOwned(e, list, "a file")
 	})
 	handle("GET "+base+"blueprints/export", func(e *opened, r *http.Request, _ input) (any, error) {
-		return e.export(r.URL.Query().Get("format") == "csv")
+		format := r.URL.Query().Get("format")
+		if format == "scmdb" {
+			return s.scmdbExport(e)
+		}
+		return e.export(format == "csv")
 	})
 }

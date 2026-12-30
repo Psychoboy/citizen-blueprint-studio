@@ -24,8 +24,9 @@ const PingReply = "citizen-blueprint-studio"
 var ui embed.FS
 
 type Server struct {
-	Config *config.Store
-	Stock  *stock.Cache
+	Version string
+	Config  *config.Store
+	Stock   *stock.Cache
 	// SmartCitizen returns the names of the blueprints owned in Smart Citizen.
 	SmartCitizen func() ([]string, error)
 
@@ -50,6 +51,7 @@ type channelState struct {
 
 type state struct {
 	config.Settings
+	Version  string         `json:"version"`
 	Channels []channelState `json:"channels"`
 }
 
@@ -96,7 +98,7 @@ func localOnly(port int, next http.Handler) http.Handler {
 
 func (s *Server) state() state {
 	cur := s.Config.Get()
-	out := state{Settings: cur, Channels: []channelState{}}
+	out := state{Settings: cur, Version: s.Version, Channels: []channelState{}}
 	for _, c := range cur.Channels {
 		cs := channelState{Channel: c}
 		if b, err := game.ReadBuild(c.Path); err == nil {

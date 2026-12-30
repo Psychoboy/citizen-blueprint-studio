@@ -47,7 +47,7 @@ func waitForQuit(url string) {
 	}
 	systray.Run(func() {
 		systray.SetIcon(icon)
-		systray.SetTooltip("Citizen Blueprint Studio")
+		systray.SetTooltip("Citizen Blueprint Studio " + appVersion())
 		systray.SetOnTapped(open)
 		openItem := systray.AddMenuItem("Open", "")
 		quitItem := systray.AddMenuItem("Quit", "")

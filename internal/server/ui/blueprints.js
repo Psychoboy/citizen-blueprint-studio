@@ -4,6 +4,7 @@ const bpFilters = { q: 'bpSearch', filter: 'bpFilter', type: 'bpType', maker: 'b
 
 async function showBlueprints() {
   const mine = channel;
+  $('bpScmdb').hidden = !current?.channels.find((c) => c.id === channel)?.live;
   try {
     const c = await call('GET', 'blueprints/choices');
     if (mine !== channel) return;
@@ -225,7 +226,8 @@ for (const button of document.querySelectorAll('[data-export]')) {
       const link = el('a', { href: URL.createObjectURL(new Blob([file.text])), download: file.name });
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-      say($('bpNote'), `Saved ${file.name} to your downloads.`);
+      const next = button === $('bpScmdb') ? ' On SCMDB, open the Watcher panel, choose Import past session history, and confirm.' : '';
+      say($('bpNote'), `Saved ${file.name} to your downloads.${next}`);
     } catch (e) {
       say($('bpNote'), `Not saved: ${e.message}`, true);
     }

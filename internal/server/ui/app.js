@@ -61,6 +61,8 @@ let current;
 
 function show(state) {
   current = state;
+  $('version').textContent = state.version;
+  $('version').hidden = !state.version;
   $('channels').replaceChildren();
   state.channels.forEach(addChannel);
   if (!state.channels.length) $('channels').textContent = 'No games found yet. Add a channel and enter its game folder.';

@@ -68,6 +68,12 @@ func TestImportAndExport(t *testing.T) {
 			t.Errorf("%s: %+v, %v", file.Name, list, err)
 		}
 	}
+	f.Server.owned.Set(f.Config.Get().DataDir, f.Config.Get().Channels[0], true, "R")
+	var file exportFile
+	call(t, f.h, "GET", live+"blueprints/export?format=scmdb", "", &file)
+	if !strings.Contains(file.Text, `"exportSchemaVersion":1,`) || !strings.HasSuffix(file.Text, `"missions":[],"blueprints":[{"productName":"Guard","tag":"A"},{"productName":"Twin","tag":"D"},{"productName":"Retired","tag":"Retired"}]}`) {
+		t.Errorf("SCMDB file: %s", file.Text)
+	}
 	if w := sendRaw(f.h, `{"file":"nothing here"}`); w != 422 {
 		t.Errorf("a file without blueprints gave %d", w)
 	}

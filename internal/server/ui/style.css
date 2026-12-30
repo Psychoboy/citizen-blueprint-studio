@@ -4,6 +4,7 @@ body { margin: 0; background: var(--bg); font: 15px/1.5 system-ui, sans-serif; }
 header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 24px; background: var(--card); border-bottom: 1px solid var(--line); }
 h1 { font-size: 17px; margin: 0; }
 h2 { font-size: 16px; margin: 0; }
+#version { padding: 1px 8px; border: 1px solid var(--accent); border-radius: 10px; color: var(--accent); font-size: 13px; font-weight: 600; }
 main { max-width: 860px; margin: 24px auto; padding: 0 16px; }
 section, fieldset { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin: 0 0 16px; }
 fieldset { background: var(--bg); display: grid; grid-template-columns: 1fr; gap: 12px; margin: 12px 0 0; }

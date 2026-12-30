@@ -65,7 +65,7 @@ func run(configPath string, check, quiet bool) error {
 		}
 		return fmt.Errorf("port %d is used by another program. Change \"port\" in %s", cur.Port, configPath)
 	}
-	app := &server.Server{Config: store, Stock: cache, SmartCitizen: smartcitizen.Owned, LogPath: logPath, Ask: ask, Tell: showError}
+	app := &server.Server{Version: appVersion(), Config: store, Stock: cache, SmartCitizen: smartcitizen.Owned, LogPath: logPath, Ask: ask, Tell: showError}
 	srv := &http.Server{Handler: app.Handler(cur.Port), ReadHeaderTimeout: 5 * time.Second}
 	go func() {
 		if err := srv.Serve(ln); !errors.Is(err, http.ErrServerClosed) {
@@ -73,7 +73,7 @@ func run(configPath string, check, quiet bool) error {
 		}
 	}()
 	go app.Track()
-	log.Printf("running at %s", url)
+	log.Printf("version %s, running at %s", appVersion(), url)
 	if !quiet {
 		if err := openBrowser(url); err != nil {
 			log.Print(err)
